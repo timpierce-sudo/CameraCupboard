@@ -3,5 +3,5 @@
 # Nothing is downloaded and the system/pyenv Python is not used.
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
 unset PYTHONHOME PYTHONPATH TCL_LIBRARY TK_LIBRARY
-export PYTHONDONTWRITEBYTECODE=1
-exec "$RES/python/bin/python3" -E -s "$RES/run.py" "$@"
+# -B: never write .pyc files into the app (-E would ignore PYTHONDONTWRITEBYTECODE)
+exec "$RES/python/bin/python3" -B -E -s "$RES/run.py" "$@"

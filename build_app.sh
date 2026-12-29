@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds "Camera Cupboard" as a standalone desktop app with PyInstaller.
 # Run on your Mac from Terminal:
-#   cd ~/Desktop/PythonProject/PhotoPlaceSorter   (the folder you cloned)
+#   cd CameraCupboard   (the folder you cloned)
 #   ./build_app.sh
 # (On Windows, run the same pyinstaller command from a terminal; see README.)
 set -euo pipefail

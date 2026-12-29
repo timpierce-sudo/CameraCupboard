@@ -25,8 +25,8 @@ occasions and settings carry over to the new name by themselves.
 > - **Windows:** the python.org installer includes it; keep "tcl/tk and IDLE" ticked.
 
 ```bash
-git clone https://github.com/timpierce-sudo/PhotoPlaceSorter.git
-cd PhotoPlaceSorter
+git clone https://github.com/timpierce-sudo/CameraCupboard.git
+cd CameraCupboard
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python run.py --demo
@@ -192,7 +192,7 @@ right-click it and choose **Open**, because it isn't notarized by Apple.
 ### Windows, without installing Python
 
 Download **CameraCupboard-Windows.zip** from the
-[latest release](https://github.com/timpierce-sudo/PhotoPlaceSorter/releases/latest),
+[latest release](https://github.com/timpierce-sudo/CameraCupboard/releases/latest),
 unzip it anywhere and double-click **Camera Cupboard.exe** inside the
 folder. Keep the `_internal` folder next to it; the app needs it.
 
