@@ -1,7 +1,7 @@
 #!/bin/bash
-# Builds "Photo Place Sorter" as a standalone desktop app with PyInstaller.
+# Builds "Camera Cupboard" as a standalone desktop app with PyInstaller.
 # Run on your Mac from Terminal:
-#   cd ~/Desktop/PythonProject/PhotoPlaceSorter
+#   cd ~/Desktop/PythonProject/PhotoPlaceSorter   (the folder you cloned)
 #   ./build_app.sh
 # (On Windows, run the same pyinstaller command from a terminal; see README.)
 set -euo pipefail
@@ -23,17 +23,17 @@ echo "Running tests ..."
 .venv/bin/python -m pytest -q tests
 
 echo "Building ..."
-rm -rf build dist "Photo Place Sorter.spec"
+rm -rf build dist "Camera Cupboard.spec"
 .venv/bin/pyinstaller \
   --noconfirm \
   --windowed \
-  --name "Photo Place Sorter" \
-  --osx-bundle-identifier com.timpierce.photoplacesorter \
+  --name "Camera Cupboard" \
+  --osx-bundle-identifier com.timpierce.cameracupboard \
   --collect-all pillow_heif \
   --collect-all av \
   --collect-all holidays \
   run.py
 
 echo
-echo "Done: $(pwd)/dist/Photo Place Sorter.app"
+echo "Done: $(pwd)/dist/Camera Cupboard.app"
 echo "First launch: right-click the app, choose Open, then confirm (it isn't notarized by Apple)."

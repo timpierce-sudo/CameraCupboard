@@ -1,4 +1,4 @@
-# Photo Place Sorter
+# Camera Cupboard
 
 Sort a pile of photos and videos into folders by **where** they were taken,
 or by date, holiday or birthday, main color, camera, photo-or-video, file
@@ -6,7 +6,10 @@ type, orientation or size. It's a small desktop app for macOS, Windows and
 Linux, and it works completely offline: no map service and no account, and
 your files never leave your computer.
 
-![Photo Place Sorter sorting a weekend of photos and videos by place, then into Photos and Videos folders with places inside, then by date](docs/images/demo.gif)
+Until version 1.4.0 it was called **Photo Place Sorter**; your saved
+occasions and settings carry over to the new name by themselves.
+
+![Camera Cupboard sorting a weekend of photos and videos by place, then into Photos and Videos folders with places inside, then by date](docs/images/demo.gif)
 
 ## Try it in a minute
 
@@ -133,9 +136,9 @@ after** catches the night-before photos, but a day that's an occasion
 itself always keeps its own folder.
 
 Your occasions, country and that choice are remembered in a small settings
-file (`~/Library/Application Support/Photo Place Sorter/settings.json` on
-macOS, `%APPDATA%\Photo Place Sorter\settings.json` on Windows,
-`~/.config/photo-place-sorter/settings.json` on Linux). The command line uses
+file (`~/Library/Application Support/Camera Cupboard/settings.json` on
+macOS, `%APPDATA%\Camera Cupboard\settings.json` on Windows,
+`~/.config/camera-cupboard/settings.json` on Linux). The command line uses
 them too, or takes `--country GB`, `--occasions days.json` and
 `--holiday-window 1`, where `days.json` looks like
 `[{"name": "Mom's birthday", "month": 6, "day": 14}]` (add `"year": 2025`
@@ -183,14 +186,14 @@ choice.
 
 ## Build a double-clickable app
 
-Mac: `./build_app.sh` makes `dist/Photo Place Sorter.app`. On first launch,
+Mac: `./build_app.sh` makes `dist/Camera Cupboard.app`. On first launch,
 right-click it and choose **Open**, because it isn't notarized by Apple.
 
 ### Windows, without installing Python
 
-Download **PhotoPlaceSorter-Windows.zip** from the
+Download **CameraCupboard-Windows.zip** from the
 [latest release](https://github.com/timpierce-sudo/PhotoPlaceSorter/releases/latest),
-unzip it anywhere and double-click **Photo Place Sorter.exe** inside the
+unzip it anywhere and double-click **Camera Cupboard.exe** inside the
 folder. Keep the `_internal` folder next to it; the app needs it.
 
 > [!NOTE]
@@ -208,10 +211,10 @@ To build it yourself, in PowerShell from this folder:
 ```powershell
 py -m venv .venv
 .venv\Scripts\pip install -r requirements.txt pyinstaller pyinstaller-hooks-contrib
-.venv\Scripts\pyinstaller --noconfirm --windowed --name "Photo Place Sorter" --icon assets/icon.ico --collect-all pillow_heif --collect-all av --collect-all holidays run.py
+.venv\Scripts\pyinstaller --noconfirm --windowed --name "Camera Cupboard" --icon assets/icon.ico --collect-all pillow_heif --collect-all av --collect-all holidays run.py
 ```
 
-The app is in `dist\Photo Place Sorter`. PyInstaller can't build a Windows
+The app is in `dist\Camera Cupboard`. PyInstaller can't build a Windows
 app on a Mac or Linux, which is why the workflow exists.
 
 ## Development

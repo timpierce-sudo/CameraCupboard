@@ -14,6 +14,7 @@ import calendar
 import json
 import locale
 import os
+import shutil
 import sys
 from dataclasses import dataclass
 from datetime import date
@@ -149,24 +150,39 @@ def guess_country() -> str:
 
 # ---------------------------------------------------------------- remembered settings
 
+def _settings_file(name: str, linux_name: str) -> Path:
+    home = Path.home()
+    if sys.platform == "darwin":
+        return home / "Library" / "Application Support" / name / "settings.json"
+    if sys.platform.startswith("win"):
+        base = Path(os.environ.get("APPDATA") or home / "AppData" / "Roaming")
+        return base / name / "settings.json"
+    base = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+    return base / linux_name / "settings.json"
+
+
 def settings_path() -> Path:
     """Where the app keeps your occasions and country.
 
-    macOS: ~/Library/Application Support/Photo Place Sorter/settings.json
-    Windows: %APPDATA%\\Photo Place Sorter\\settings.json
-    Linux: ~/.config/photo-place-sorter/settings.json
+    macOS: ~/Library/Application Support/Camera Cupboard/settings.json
+    Windows: %APPDATA%\\Camera Cupboard\\settings.json
+    Linux: ~/.config/camera-cupboard/settings.json
+
+    Settings saved under the app's old name, Photo Place Sorter, are copied
+    across the first time, so nobody loses their occasions.
     """
-    override = os.environ.get("PHOTO_PLACE_SORTER_SETTINGS")  # tests and portable installs
+    override = os.environ.get("CAMERA_CUPBOARD_SETTINGS")  # tests and portable installs
     if override:
         return Path(override)
-    home = Path.home()
-    if sys.platform == "darwin":
-        return home / "Library" / "Application Support" / "Photo Place Sorter" / "settings.json"
-    if sys.platform.startswith("win"):
-        base = Path(os.environ.get("APPDATA") or home / "AppData" / "Roaming")
-        return base / "Photo Place Sorter" / "settings.json"
-    base = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
-    return base / "photo-place-sorter" / "settings.json"
+    path = _settings_file("Camera Cupboard", "camera-cupboard")
+    old = _settings_file("Photo Place Sorter", "photo-place-sorter")
+    if not path.exists() and old.is_file():
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(old, path)
+        except OSError:
+            return old  # still read the old settings rather than none
+    return path
 
 
 def load_settings(path: Optional[Path] = None) -> dict:

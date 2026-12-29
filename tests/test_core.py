@@ -1079,3 +1079,21 @@ def test_self_test_checks_the_whole_app(tmp_path, monkeypatch):
     text = report.read_text(encoding="utf-8")
     assert app.self_test_ok, text
     assert "ok: " in text and "6 places, 3 videos" in text
+
+
+def test_settings_from_the_old_app_name_carry_over(tmp_path, monkeypatch):
+    """Occasions saved as Photo Place Sorter are still there after the rename."""
+    from placesorter import occasions
+    monkeypatch.delenv("CAMERA_CUPBOARD_SETTINGS")
+    monkeypatch.setattr(occasions.Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "AppData"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / ".config"))
+    old = occasions._settings_file("Photo Place Sorter", "photo-place-sorter")
+    old.parent.mkdir(parents=True)
+    old.write_text('{"country": "GB"}', encoding="utf-8")
+    path = occasions.settings_path()
+    assert "Camera Cupboard" in str(path) or "camera-cupboard" in str(path)
+    assert occasions.load_settings()["country"] == "GB"
+    occasions.save_settings({"country": "FR"})
+    assert occasions.load_settings()["country"] == "FR"
+    assert '"GB"' in old.read_text(encoding="utf-8")  # the old file is left alone

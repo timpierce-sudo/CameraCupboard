@@ -2,12 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Photo Place Sorter</string>
-  <key>CFBundleDisplayName</key><string>Photo Place Sorter</string>
-  <key>CFBundleIdentifier</key><string>com.timpierce.photoplacesorter</string>
+  <key>CFBundleName</key><string>Camera Cupboard</string>
+  <key>CFBundleDisplayName</key><string>Camera Cupboard</string>
+  <key>CFBundleIdentifier</key><string>com.timpierce.cameracupboard</string>
   <key>CFBundleVersion</key><string>1.4.0</string>
   <key>CFBundleShortVersionString</key><string>1.4.0</string>
-  <key>CFBundleExecutable</key><string>Photo Place Sorter</string>
+  <key>CFBundleExecutable</key><string>Camera Cupboard</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>

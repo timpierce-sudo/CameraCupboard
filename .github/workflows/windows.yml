@@ -1,5 +1,5 @@
 # Builds the Windows app on GitHub's Windows machines, checks that it starts
-# and works, and attaches PhotoPlaceSorter-Windows.zip to the release when a
+# and works, and attaches CameraCupboard-Windows.zip to the release when a
 # version tag (v1.4.0, ...) is pushed. Run it by hand from the Actions tab too.
 name: Windows app
 
@@ -31,7 +31,7 @@ jobs:
       - name: Build
         run: >
           pyinstaller --noconfirm --windowed --onedir
-          --name "Photo Place Sorter"
+          --name "Camera Cupboard"
           --icon assets/icon.ico
           --collect-all pillow_heif --collect-all av --collect-all holidays
           run.py
@@ -40,8 +40,8 @@ jobs:
         shell: pwsh
         run: |
           $report = Join-Path $env:RUNNER_TEMP "self-test.txt"
-          $env:PHOTO_PLACE_SORTER_SETTINGS = Join-Path $env:RUNNER_TEMP "settings.json"
-          $p = Start-Process "dist\Photo Place Sorter\Photo Place Sorter.exe" -ArgumentList "--self-test", "`"$report`"" -PassThru
+          $env:CAMERA_CUPBOARD_SETTINGS = Join-Path $env:RUNNER_TEMP "settings.json"
+          $p = Start-Process "dist\Camera Cupboard\Camera Cupboard.exe" -ArgumentList "--self-test", "`"$report`"" -PassThru
           $null = $p.Handle  # keeps the exit code readable
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "The app didn't finish its self-test in 3 minutes." }
           if (Test-Path $report) { Get-Content $report } else { Write-Host "No report was written." }
@@ -49,15 +49,15 @@ jobs:
 
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path "dist\Photo Place Sorter" -DestinationPath PhotoPlaceSorter-Windows.zip
+        run: Compress-Archive -Path "dist\Camera Cupboard" -DestinationPath CameraCupboard-Windows.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PhotoPlaceSorter-Windows
-          path: PhotoPlaceSorter-Windows.zip
+          name: CameraCupboard-Windows
+          path: CameraCupboard-Windows.zip
 
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.ref_name }}" PhotoPlaceSorter-Windows.zip --clobber
+        run: gh release upload "${{ github.ref_name }}" CameraCupboard-Windows.zip --clobber

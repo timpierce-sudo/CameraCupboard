@@ -1461,7 +1461,7 @@ def self_test(app: PlaceSorterApp, report: Path) -> None:
         from .exif_reader import HEIF_SUPPORTED
         from .occasions import HolidayCalendar
         from .video_reader import VIDEO_SUPPORTED
-        lines.append(f"Photo Place Sorter {__version__}, Tk {tk.TkVersion}, {sys.platform}")
+        lines.append(f"{APP_NAME} {__version__}, Tk {tk.TkVersion}, {sys.platform}")
         lines.append(f"videos: {VIDEO_SUPPORTED}, HEIC: {HEIF_SUPPORTED}, holidays: {HOLIDAYS_SUPPORTED}")
         if not (VIDEO_SUPPORTED and HEIF_SUPPORTED and HOLIDAYS_SUPPORTED):
             raise RuntimeError("a library is missing from the app")

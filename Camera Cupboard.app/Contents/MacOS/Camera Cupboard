@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts Photo Place Sorter with the Python bundled inside this app.
+# Starts Camera Cupboard with the Python bundled inside this app.
 # Nothing is downloaded and the system/pyenv Python is not used.
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
 unset PYTHONHOME PYTHONPATH TCL_LIBRARY TK_LIBRARY

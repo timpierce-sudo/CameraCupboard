@@ -1,3 +1,4 @@
-"""Photo Place Sorter: group photos into folders by GPS distance, fully offline."""
+"""Camera Cupboard: sort photos and videos into folders by place, date, holiday,
+color and more, fully offline."""
 __version__ = "1.4.0"
-APP_NAME = "Photo Place Sorter"
+APP_NAME = "Camera Cupboard"

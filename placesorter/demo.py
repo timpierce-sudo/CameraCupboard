@@ -388,7 +388,7 @@ def demo_library_complete(folder: Path) -> bool:
 
 def default_demo_folder() -> Path:
     """Where the app keeps the demo photos: a folder in the system's temp space."""
-    return Path(tempfile.gettempdir()) / "Photo Place Sorter demo" / DEMO_FOLDER_NAME
+    return Path(tempfile.gettempdir()) / "Camera Cupboard demo" / DEMO_FOLDER_NAME
 
 
 def main(argv=None) -> int:
