@@ -1046,16 +1046,21 @@ def test_cli_sort_by_color(tmp_path, capsys):
     assert out[0].startswith("Yellow") and out[1].startswith("Green")
 
 
-def test_icon_is_drawn_at_every_size(tmp_path):
-    from placesorter.icon import ICO_SIZES, draw_icon, save_ico
+def test_icon_comes_in_every_size(tmp_path):
+    from placesorter.icon import ICO_SIZES, app_icon, save_icns, save_ico
     for size in (16, 256):
-        img = draw_icon(size)
-        assert img.size == (size, size) and img.mode == "RGBA"
-        assert img.getpixel((0, 0))[3] == 0  # the corners stay clear
+        for mac in (False, True):
+            img = app_icon(size, mac)
+            assert img.size == (size, size) and img.mode == "RGBA"
+            assert img.getpixel((0, 0))[3] < 8  # the corners stay clear (smoothing may leave a trace)
+            assert img.getpixel((size // 2, size // 2))[3] == 255
     path = tmp_path / "icon.ico"
     save_ico(path)
     with Image.open(path) as ico:
         assert set(ICO_SIZES) <= {s[0] for s in ico.info["sizes"]}
+    save_icns(tmp_path / "icon.icns")
+    with Image.open(tmp_path / "icon.icns") as icns:
+        assert (512, 512, 2) in icns.info["sizes"]
 
 
 def test_self_test_checks_the_whole_app(tmp_path, monkeypatch):

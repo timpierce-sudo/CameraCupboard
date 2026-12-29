@@ -211,7 +211,7 @@ To build it yourself, in PowerShell from this folder:
 ```powershell
 py -m venv .venv
 .venv\Scripts\pip install -r requirements.txt pyinstaller pyinstaller-hooks-contrib
-.venv\Scripts\pyinstaller --noconfirm --windowed --name "Camera Cupboard" --icon assets/icon.ico --collect-all pillow_heif --collect-all av --collect-all holidays run.py
+.venv\Scripts\pyinstaller --noconfirm --windowed --name "Camera Cupboard" --icon assets/icon.ico --collect-data placesorter --collect-all pillow_heif --collect-all av --collect-all holidays run.py
 ```
 
 The app is in `dist\Camera Cupboard`. PyInstaller can't build a Windows
@@ -223,7 +223,7 @@ app on a Mac or Linux, which is why the workflow exists.
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q tests          # run the tests
 .venv/bin/python tools/capture_demo.py       # macOS: redo the screenshots and GIF above
-.venv/bin/python tools/make_icon.py          # redraw assets/icon.ico and icon.png
+.venv/bin/python tools/make_icon.py          # remake the icons in assets/ from placesorter/icon.png
 ```
 
 `tools/capture_demo.py` drives the app through the demo and captures only
@@ -243,7 +243,7 @@ terminal or editor.
 | `placesorter/service.py` | `PhotoSortSession`, `SortSettings` | ties it together for the window and the command line |
 | `placesorter/thumbnails.py` | `ThumbnailLoader`, `ThumbnailCache`, `add_play_badge` | preview images (and video frames), made in the background |
 | `placesorter/gui.py` | `PlaceSorterApp`, `PreviewPanel`, `self_test` | the window, and the built app's self-check |
-| `placesorter/icon.py` | `draw_icon`, `save_ico` | the app icon (a white pin on terracotta) |
+| `placesorter/icon.py` | `app_icon`, `save_ico`, `save_icns` | the app icon (a cupboard of cameras, from `icon.png`) |
 | `placesorter/theme.py` | `apply`, `card` | the warm, soft look: colours, fonts, rounded cards, buttons and fields, drawn checkboxes and slider |
 | `placesorter/demo.py` | `make_demo_library` | the made-up demo photos and videos |
 | `placesorter/cli.py` | `main` | the command line |

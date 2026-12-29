@@ -33,6 +33,7 @@ jobs:
           pyinstaller --noconfirm --windowed --onedir
           --name "Camera Cupboard"
           --icon assets/icon.ico
+          --collect-data placesorter
           --collect-all pillow_heif --collect-all av --collect-all holidays
           run.py
 

@@ -649,12 +649,15 @@ class PlaceSorterApp:
         self._refresh_buttons()
 
     def _set_window_icon(self) -> None:
-        """Our map-pin icon in the title bar and taskbar, instead of Tk's feather."""
+        """Our icon in the title bar, taskbar or Dock (instead of Tk's feather) and the header."""
+        self._logo = None
         if ImageTk is None:
             return
         try:
-            from .icon import draw_icon
-            self._icons = [ImageTk.PhotoImage(draw_icon(s), master=self.root) for s in (16, 32, 64, 256)]
+            from .icon import app_icon
+            self._logo = ImageTk.PhotoImage(app_icon(44), master=self.root)
+            mac = sys.platform == "darwin"
+            self._icons = [ImageTk.PhotoImage(app_icon(s, mac), master=self.root) for s in (16, 32, 64, 256)]
             self.root.iconphoto(True, *self._icons)
         except Exception:  # an icon is never worth failing over
             pass
@@ -788,12 +791,8 @@ class PlaceSorterApp:
     def _build_header(self) -> None:
         header = ttk.Frame(self.root, padding=(22, 14, 22, 14))
         header.pack(fill=tk.X)
-        logo = tk.Canvas(header, width=40, height=40, background=theme.CARD, highlightthickness=0, bd=0)
-        logo.create_oval(2, 2, 38, 38, fill=theme.ACCENT, outline="")
-        logo.create_polygon(20, 31, 12, 18, 14, 12, 20, 9, 26, 12, 28, 18, fill="#ffffff", outline="",
-                            smooth=True)
-        logo.create_oval(16, 13, 24, 21, fill=theme.ACCENT, outline="")
-        logo.pack(side=tk.LEFT, padx=(0, 12))
+        if self._logo is not None:
+            tk.Label(header, image=self._logo, background=theme.CARD, bd=0).pack(side=tk.LEFT, padx=(0, 12))
         words = ttk.Frame(header)
         words.pack(side=tk.LEFT)
         ttk.Label(words, text=APP_NAME, style="Title.TLabel").pack(anchor="w")
