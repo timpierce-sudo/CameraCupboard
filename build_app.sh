@@ -30,7 +30,7 @@ rm -rf build dist "Camera Cupboard.spec"
   --name "Camera Cupboard" \
   --osx-bundle-identifier com.timpierce.cameracupboard \
   --icon assets/icon.icns \
-  --collect-data placesorter \
+  --add-data "placesorter/icon.png:placesorter" \
   --collect-all pillow_heif \
   --collect-all av \
   --collect-all holidays \

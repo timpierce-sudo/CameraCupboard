@@ -211,7 +211,7 @@ To build it yourself, in PowerShell from this folder:
 ```powershell
 py -m venv .venv
 .venv\Scripts\pip install -r requirements.txt pyinstaller pyinstaller-hooks-contrib
-.venv\Scripts\pyinstaller --noconfirm --windowed --name "Camera Cupboard" --icon assets/icon.ico --collect-data placesorter --collect-all pillow_heif --collect-all av --collect-all holidays run.py
+.venv\Scripts\pyinstaller --noconfirm --windowed --name "Camera Cupboard" --icon assets/icon.ico --add-data "placesorter/icon.png:placesorter" --collect-all pillow_heif --collect-all av --collect-all holidays run.py
 ```
 
 The app is in `dist\Camera Cupboard`. PyInstaller can't build a Windows
