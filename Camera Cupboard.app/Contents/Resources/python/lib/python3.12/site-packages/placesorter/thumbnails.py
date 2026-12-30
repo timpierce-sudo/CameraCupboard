@@ -13,7 +13,7 @@ from typing import List, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageOps
 
-# Importing exif_reader registers Pillow's HEIC opener (when pillow-heif is
+# Importing exif_reader registers Pillow's HEIC opener (when pi-heif is
 # installed), so iPhone photos get previews too. Re-exported via __all__.
 from .exif_reader import HEIF_SUPPORTED
 from .video_reader import format_duration, is_video, video_duration, video_frame

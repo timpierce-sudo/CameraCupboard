@@ -18,6 +18,7 @@ from __future__ import annotations
 import math
 import os
 import random
+import shutil
 import sys
 import tempfile
 from dataclasses import dataclass, replace
@@ -34,6 +35,8 @@ DEMO_FOLDER_NAME = "Chicago weekend"
 DAMAGED_NAME = "IMG_4199.jpg"  # a broken file, to show how unreadable photos are skipped
 # Bump when the demo pictures change, so an older demo folder is rebuilt rather than reused.
 DEMO_VERSION = 2
+# The HEIC photos come ready-made: the app only reads HEIC, because the usual writer (x265) is GPL.
+HEIC_FOLDER = Path(__file__).with_name("demo_heic")
 _VERSION_FILE = ".demo-version"  # hidden, so it isn't sorted with the photos
 
 IPHONE = ("Apple", "iPhone 15 Pro")
@@ -250,7 +253,7 @@ def demo_shots() -> List[DemoShot]:
     ]
     if not VIDEO_SUPPORTED:  # no video writer: leave the videos out
         shots = [s for s in shots if s.fmt not in VIDEO_FORMATS]
-    if not HEIF_SUPPORTED:  # no HEIC writer: same photos as JPEG
+    if not HEIF_SUPPORTED:  # HEIC can't be read here: same photos as JPEG
         shots = [replace(s, name=s.name.replace(".heic", ".jpg"), fmt="JPEG") if s.fmt == "HEIF" else s
                  for s in shots]
     return shots
@@ -314,12 +317,12 @@ def _write_video(path: Path, shot: DemoShot, rng: random.Random) -> None:
         else:  # a camera: plain make/model, no GPS
             out.metadata["make"], out.metadata["model"] = make, model
 
-        stream = out.add_stream("libx264" if "libx264" in av.codecs_available else "mpeg4", rate=VIDEO_FPS)
+        stream = out.add_stream("mpeg4", rate=VIDEO_FPS)  # FFmpeg's own encoder; x264 is GPL
+        stream.codec_context.bit_rate = 6_000_000
         # Phones store upright video sideways plus "turn it 90°"; do the same.
         stored_w, stored_h = (h, w) if portrait else (w, h)
         stream.codec_context.width, stream.codec_context.height = stored_w, stored_h
         stream.codec_context.pix_fmt = "yuv420p"
-        stream.codec_context.options = {"preset": "ultrafast"}
         if portrait:
             stream.set_display_rotation(-90)  # shown turned 90° clockwise
         frames = VIDEO_SECONDS * VIDEO_FPS
@@ -348,6 +351,12 @@ def make_demo_library(folder: Path, progress: Optional[Callable[[int, int], None
             if progress:
                 progress(i, len(shots))
             continue
+        if shot.fmt == "HEIF":
+            shutil.copyfile(HEIC_FOLDER / shot.name, path)
+            os.utime(path, (shot.when.timestamp(),) * 2)
+            if progress:
+                progress(i, len(shots))
+            continue
         w, h = shot.size
         base = SCENES[shot.scene](rng, 800 if w >= h else 600, 600 if w >= h else 800)
         img = base.resize((w, h), Image.BICUBIC).filter(ImageFilter.SMOOTH)
@@ -355,8 +364,6 @@ def make_demo_library(folder: Path, progress: Optional[Callable[[int, int], None
             img = ImageOps.grayscale(img).convert("RGB")
         if shot.camera is None:
             img.save(path, shot.fmt)
-        elif shot.fmt == "HEIF":
-            img.save(path, "HEIF", quality=70, exif=_exif(shot, rng).tobytes())
         else:
             img.save(path, shot.fmt, quality=88, exif=_exif(shot, rng))
         stamp = shot.when.timestamp()

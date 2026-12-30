@@ -1464,6 +1464,10 @@ def self_test(app: PlaceSorterApp, report: Path) -> None:
         lines.append(f"videos: {VIDEO_SUPPORTED}, HEIC: {HEIF_SUPPORTED}, holidays: {HOLIDAYS_SUPPORTED}")
         if not (VIDEO_SUPPORTED and HEIF_SUPPORTED and HOLIDAYS_SUPPORTED):
             raise RuntimeError("a library is missing from the app")
+        import av
+        missing = {"h264", "hevc", "mpeg4", "mjpeg", "aac"} - av.codecs_available  # what phones and cameras use
+        if missing:
+            raise RuntimeError(f"can't read these kinds of video: {', '.join(sorted(missing))}")
         if app._logo is None:
             raise RuntimeError("the app's icon picture is missing from the app")
         christmas = HolidayCalendar("US").name_on(date(2025, 12, 25))

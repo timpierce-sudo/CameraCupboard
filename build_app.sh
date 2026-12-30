@@ -18,6 +18,10 @@ echo "Installing dependencies ..."
 .venv/bin/pip install --upgrade pip --quiet
 .venv/bin/pip install --quiet -r requirements.txt pyinstaller pyinstaller-hooks-contrib
 
+echo "Building the video library without GPL parts (about 5 minutes the first time) ..."
+BUILD_DIR=build-video tools/build_video_library.sh "$PWD/.venv/bin/python" build-video/wheel
+.venv/bin/pip install --quiet --force-reinstall --no-deps build-video/wheel/av-*.whl
+
 echo "Running tests ..."
 .venv/bin/pip install --quiet pytest
 .venv/bin/python -m pytest -q tests
@@ -31,7 +35,9 @@ rm -rf build dist "Camera Cupboard.spec"
   --osx-bundle-identifier com.timpierce.cameracupboard \
   --icon assets/icon.icns \
   --add-data "placesorter/icon.png:placesorter" \
-  --collect-all pillow_heif \
+  --add-data "placesorter/demo_heic:placesorter/demo_heic" \
+  --add-data "licenses:licenses" \
+  --collect-all pi_heif \
   --collect-all av \
   --collect-all holidays \
   run.py

@@ -1,6 +1,7 @@
 # Builds the Windows app on GitHub's Windows machines, checks that it starts
 # and works, and attaches CameraCupboard-Windows.zip to the release when a
 # version tag (v1.4.0, ...) is pushed. Run it by hand from the Actions tab too.
+# Also packs CameraCupboard-Store.msix for the Microsoft Store (kept with the run, not the release).
 name: Windows app
 
 on:
@@ -14,7 +15,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -22,8 +23,37 @@ jobs:
         with:
           python-version: "3.12"
 
+      # PyPI's PyAV includes GPL parts, so we build our own (see tools/build_video_library.sh).
+      - name: Find the saved video library
+        id: video
+        uses: actions/cache@v4
+        with:
+          path: video-wheel
+          key: video-windows-${{ hashFiles('tools/build_video_library.sh') }}
+
+      - uses: msys2/setup-msys2@v2
+        if: steps.video.outputs.cache-hit != 'true'
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          install: >-
+            make diffutils tar xz
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-pkgconf
+
+      - name: Build the video library without GPL parts
+        if: steps.video.outputs.cache-hit != 'true'
+        shell: msys2 {0}
+        run: tools/build_video_library.sh "$(cygpath -u "$pythonLocation")/python.exe" video-wheel
+
       - name: Install
-        run: python -m pip install -r requirements.txt pyinstaller pyinstaller-hooks-contrib pytest
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements.txt pyinstaller pyinstaller-hooks-contrib pytest
+          if ($LASTEXITCODE -ne 0) { throw "Install failed." }
+          python -m pip install --force-reinstall --no-deps (Get-Item video-wheel\av-*.whl).FullName
+          if ($LASTEXITCODE -ne 0) { throw "Installing the video library failed." }
 
       - name: Test
         run: python -m pytest -q tests
@@ -34,7 +64,8 @@ jobs:
           --name "Camera Cupboard"
           --icon assets/icon.ico
           --add-data "placesorter/icon.png:placesorter"
-          --collect-all pillow_heif --collect-all av --collect-all holidays
+          --add-data "placesorter/demo_heic:placesorter/demo_heic" --add-data "licenses:licenses"
+          --collect-all pi_heif --collect-all av --collect-all holidays
           run.py
 
       - name: Check the built app
@@ -47,6 +78,41 @@ jobs:
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "The app didn't finish its self-test in 3 minutes." }
           if (Test-Path $report) { Get-Content $report } else { Write-Host "No report was written." }
           if ($p.ExitCode -ne 0) { throw "The self-test failed (exit code $($p.ExitCode))." }
+
+      - name: Check that no GPL library got in
+        shell: pwsh
+        run: |
+          $gpl = Get-ChildItem "dist\Camera Cupboard" -Recurse -File | Where-Object Name -match 'x26[45]|xvid|postproc'
+          if ($gpl) { throw "GPL library in the app: $($gpl.Name -join ', ')" }
+
+      - name: Pack for the Microsoft Store
+        run: python tools/make_msix.py "dist/Camera Cupboard" CameraCupboard-Store.msix
+
+      # Installs the prepared folder the way the Store would, then runs the self-test inside it.
+      - name: Check the Store package
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock"
+          New-Item -Path $key -Force | Out-Null
+          Set-ItemProperty -Path $key -Name AllowDevelopmentWithoutDevLicense -Value 1 -Type DWord
+          Add-AppxPackage -Register "build\msix\AppxManifest.xml"
+          $name = ([xml](Get-Content "build\msix\AppxManifest.xml")).Package.Identity.Name
+          $package = Get-AppxPackage -Name $name
+          if (-not $package) { throw "The package didn't install." }
+          $report = Join-Path $env:RUNNER_TEMP "store-self-test.txt"
+          Invoke-CommandInDesktopPackage -PackageFamilyName $package.PackageFamilyName -AppId CameraCupboard `
+            -Command (Join-Path $package.InstallLocation "Camera Cupboard.exe") -Args "--self-test `"$report`""
+          for ($i = 0; $i -lt 180 -and -not (Test-Path $report); $i++) { Start-Sleep 1 }
+          if (-not (Test-Path $report)) { throw "The Store app wrote no report in 3 minutes." }
+          Start-Sleep 1
+          Get-Content $report
+          if (-not (Select-String -Path $report -Pattern "^ok: " -Quiet)) { throw "The self-test failed." }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CameraCupboard-Store
+          path: CameraCupboard-Store.msix
 
       - name: Zip
         shell: pwsh

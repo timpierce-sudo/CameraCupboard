@@ -211,8 +211,12 @@ To build it yourself, in PowerShell from this folder:
 ```powershell
 py -m venv .venv
 .venv\Scripts\pip install -r requirements.txt pyinstaller pyinstaller-hooks-contrib
-.venv\Scripts\pyinstaller --noconfirm --windowed --name "Camera Cupboard" --icon assets/icon.ico --add-data "placesorter/icon.png:placesorter" --collect-all pillow_heif --collect-all av --collect-all holidays run.py
+.venv\Scripts\pyinstaller --noconfirm --windowed --name "Camera Cupboard" --icon assets/icon.ico --add-data "placesorter/icon.png:placesorter" --add-data "placesorter/demo_heic:placesorter/demo_heic" --add-data "licenses:licenses" --collect-all pi_heif --collect-all av --collect-all holidays run.py
 ```
+
+That uses the ready-made PyAV, which includes GPL parts (x264 and x265): fine
+for yourself, but don't pass that build on. The released apps use
+`tools/build_video_library.sh` instead, which leaves them out.
 
 The app is in `dist\Camera Cupboard`. PyInstaller can't build a Windows
 app on a Mac or Linux, which is why the workflow exists.
@@ -225,6 +229,9 @@ app on a Mac or Linux, which is why the workflow exists.
 .venv/bin/python tools/capture_demo.py       # macOS: redo the screenshots and GIF above
 .venv/bin/python tools/make_icon.py          # remake the icons in assets/ from placesorter/icon.png
 ```
+
+`tools/make_msix.py` packs the built Windows app for the Microsoft Store,
+using `packaging/windows/`. The Windows workflow runs it.
 
 `tools/capture_demo.py` drives the app through the demo and captures only
 its own window. macOS asks once for Screen Recording permission for your
@@ -250,4 +257,5 @@ terminal or editor.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The apps also include other people's software
+under its own licenses: see [licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).
