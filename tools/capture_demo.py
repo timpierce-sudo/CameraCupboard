@@ -29,7 +29,8 @@ FRAME_MS = 2600       # how long each GIF frame stays up
 # A throwaway home folder, so the paths in the pictures read "~/Pictures/..."
 # instead of showing a real home or temp folder.
 FAKE_HOME = Path(tempfile.mkdtemp(prefix="pps-capture-"))
-os.environ["HOME"] = str(FAKE_HOME)
+os.environ["HOME"] = os.environ["USERPROFILE"] = str(FAKE_HOME)
+os.environ["CAMERA_CUPBOARD_SETTINGS"] = str(FAKE_HOME / "settings.json")
 sys.path.insert(0, str(ROOT))
 
 from PIL import Image  # noqa: E402
@@ -40,7 +41,8 @@ from placesorter.sorting import SortBy  # noqa: E402
 try:
     import Quartz  # noqa: E402
 except ImportError:
-    sys.exit("Needs the Quartz bindings: .venv/bin/pip install -r requirements-dev.txt")
+    if sys.platform == "darwin":  # tools/capture_store.py also uses this file on Windows
+        sys.exit("Needs the Quartz bindings: .venv/bin/pip install -r requirements-dev.txt")
 
 
 def window_id() -> int:

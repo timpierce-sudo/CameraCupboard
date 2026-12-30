@@ -123,6 +123,16 @@ jobs:
           name: CameraCupboard-Windows
           path: CameraCupboard-Windows.zip
 
+      - name: Take the Store screenshots
+        if: github.event_name == 'workflow_dispatch'
+        run: python tools/capture_store.py store-screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: Store-screenshots
+          path: store-screenshots
+
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/')
         env:

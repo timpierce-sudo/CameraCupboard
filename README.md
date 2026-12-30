@@ -66,7 +66,7 @@ On Windows use `py -m venv .venv` and `.venv\Scripts\python run.py --demo`.
   location, camera, size and why it was put there. Videos show a frame with
   a play button and their length. Double-click to open or play it.
 - **Takes a folder or just the photos you pick.** Use **Choose folder…** or
-  **Choose files…** (hold ⌘ or Shift to select several).
+  **Choose files…** (hold ⌘, or Ctrl on Windows, or Shift to select several).
 - **Is careful with your files.** It copies by default (or moves, if you
   choose), never overwrites anything (`IMG_0001 (2).jpg`), and keeps `.xmp`
   and `.aae` edit files with their photo.
@@ -232,6 +232,9 @@ app on a Mac or Linux, which is why the workflow exists.
 
 `tools/make_msix.py` packs the built Windows app for the Microsoft Store,
 using `packaging/windows/`. The Windows workflow runs it.
+
+`tools/capture_store.py FOLDER` makes the captioned pictures for the Microsoft
+Store listing, on Windows or macOS.
 
 `tools/capture_demo.py` drives the app through the demo and captures only
 its own window. macOS asks once for Screen Recording permission for your
