@@ -657,7 +657,8 @@ class PlaceSorterApp:
             from .icon import app_icon
             self._logo = ImageTk.PhotoImage(app_icon(44), master=self.root)
             mac = sys.platform == "darwin"
-            self._icons = [ImageTk.PhotoImage(app_icon(s, mac), master=self.root) for s in (16, 32, 64, 256)]
+            sizes = (512,) if mac else (16, 32, 64, 256)  # the Dock stretches the first one, whatever its size
+            self._icons = [ImageTk.PhotoImage(app_icon(s, mac), master=self.root) for s in sizes]
             self.root.iconphoto(True, *self._icons)
         except Exception:  # an icon is never worth failing over
             pass
