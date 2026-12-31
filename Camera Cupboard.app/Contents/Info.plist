@@ -5,8 +5,8 @@
   <key>CFBundleName</key><string>Camera Cupboard</string>
   <key>CFBundleDisplayName</key><string>Camera Cupboard</string>
   <key>CFBundleIdentifier</key><string>com.timpierce.cameracupboard</string>
-  <key>CFBundleVersion</key><string>1.5.2</string>
-  <key>CFBundleShortVersionString</key><string>1.5.2</string>
+  <key>CFBundleVersion</key><string>1.5.3</string>
+  <key>CFBundleShortVersionString</key><string>1.5.3</string>
   <key>CFBundleExecutable</key><string>Camera Cupboard</string>
   <key>CFBundleIconFile</key><string>icon.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
