@@ -13,9 +13,9 @@ from .models import GeoPoint, Photo
 from .video_reader import VIDEO_EXTENSIONS, VideoReader
 
 try:  # optional HEIC/HEIF (iPhone) support
-    import pillow_heif  # type: ignore
+    import pi_heif  # type: ignore  # reads HEIC only, without pillow-heif's GPL encoder
 
-    pillow_heif.register_heif_opener()
+    pi_heif.register_heif_opener()
     HEIF_SUPPORTED = True
 except Exception:  # pragma: no cover - depends on install
     HEIF_SUPPORTED = False

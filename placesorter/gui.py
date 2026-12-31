@@ -983,8 +983,9 @@ class PlaceSorterApp:
         """Pick individual photos and videos; the entry then shows a summary of them."""
         def patterns(exts):  # "*.jpg *.JPG *.png *.PNG ..."
             return " ".join(f"*{e} *{e.upper()}" for e in sorted(exts))
+        key = "⌘" if sys.platform == "darwin" else "Ctrl"
         picked = filedialog.askopenfilenames(
-            title="Choose photos and videos to sort (hold ⌘ or Shift to pick several)",
+            title=f"Choose photos and videos to sort (hold {key} or Shift to pick several)",
             filetypes=[("Photos and videos", patterns(MEDIA_EXTENSIONS)),
                        ("Photos", patterns(IMAGE_EXTENSIONS)), ("Videos", patterns(VIDEO_EXTENSIONS)),
                        ("All files", "*")])
@@ -1464,8 +1465,12 @@ def self_test(app: PlaceSorterApp, report: Path) -> None:
         lines.append(f"videos: {VIDEO_SUPPORTED}, HEIC: {HEIF_SUPPORTED}, holidays: {HOLIDAYS_SUPPORTED}")
         if not (VIDEO_SUPPORTED and HEIF_SUPPORTED and HOLIDAYS_SUPPORTED):
             raise RuntimeError("a library is missing from the app")
+        import av
+        missing = {"h264", "hevc", "mpeg4", "mjpeg", "aac"} - av.codecs_available  # what phones and cameras use
+        if missing:
+            raise RuntimeError(f"can't read these kinds of video: {', '.join(sorted(missing))}")
         if app._logo is None:
-            raise RuntimeError("the app's icon picture is missing from the app")
+            raise RuntimeError("the app's icon couldn't be drawn")
         christmas = HolidayCalendar("US").name_on(date(2025, 12, 25))
         if christmas != "Christmas Day":
             raise RuntimeError(f"US holidays not found (got {christmas!r})")

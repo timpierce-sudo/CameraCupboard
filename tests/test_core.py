@@ -594,7 +594,7 @@ def make_video(path: Path, meta=None, size=(64, 48), rotation=0, seconds=1, fmt=
     with av.open(str(path), "w", format=fmt or ("mov" if path.suffix.lower() == ".mov" else "mp4"),
                  options={"movflags": "use_metadata_tags"}) as out:
         out.metadata.update(meta or {})
-        stream = out.add_stream("libx264" if "libx264" in av.codecs_available else "mpeg4", rate=fps)
+        stream = out.add_stream("mpeg4", rate=fps)
         stream.codec_context.width, stream.codec_context.height = size
         stream.codec_context.pix_fmt = "yuv420p"
         if rotation:
@@ -1066,7 +1066,7 @@ def test_icon_comes_in_every_size(tmp_path):
 def test_self_test_checks_the_whole_app(tmp_path, monkeypatch):
     """The Windows build runs this to prove the packaged app really works."""
     tk = pytest.importorskip("tkinter")
-    for lib in ("av", "pillow_heif", "holidays"):
+    for lib in ("av", "pi_heif", "holidays"):
         pytest.importorskip(lib)
     try:
         root = tk.Tk()
