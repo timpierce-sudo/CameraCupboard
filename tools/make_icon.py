@@ -1,4 +1,4 @@
-"""Write assets/icon.ico (Windows), icon.icns (Mac) and icon.png from placesorter/icon.png.
+"""Write assets/icon.ico (Windows), icon.icns (Mac) and icon.png, as drawn by placesorter/icon.py.
 
     .venv/bin/python tools/make_icon.py
 """

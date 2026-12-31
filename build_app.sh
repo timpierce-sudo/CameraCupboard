@@ -34,7 +34,6 @@ rm -rf build dist "Camera Cupboard.spec"
   --name "Camera Cupboard" \
   --osx-bundle-identifier com.timpierce.cameracupboard \
   --icon assets/icon.icns \
-  --add-data "placesorter/icon.png:placesorter" \
   --add-data "placesorter/demo_heic:placesorter/demo_heic" \
   --add-data "licenses:licenses" \
   --collect-all pi_heif \

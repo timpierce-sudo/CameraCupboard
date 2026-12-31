@@ -63,7 +63,6 @@ jobs:
           pyinstaller --noconfirm --windowed --onedir
           --name "Camera Cupboard"
           --icon assets/icon.ico
-          --add-data "placesorter/icon.png:placesorter"
           --add-data "placesorter/demo_heic:placesorter/demo_heic" --add-data "licenses:licenses"
           --collect-all pi_heif --collect-all av --collect-all holidays
           run.py
